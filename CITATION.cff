@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Please cite the preprint when using these certificates and verification programs."
+title: "Five-part Borsuk partitions in four dimensions at small and large circumradius"
+type: software
+authors:
+  - family-names: Xiang
+    given-names: Chucheng
+    email: xcc2020@mail.ustc.edu.cn
+    orcid: "https://orcid.org/0009-0000-3310-5528"
+version: "1.0.0"
+license: MIT
+keywords:
+  - Borsuk problem
+  - discrete geometry
+  - circumradius
+  - computer-assisted proof
+preferred-citation:
+  type: unpublished
+  title: "Five-part Borsuk partitions in four dimensions at small and large circumradius"
+  authors:
+    - family-names: Xiang
+      given-names: Chucheng
+      email: xcc2020@mail.ustc.edu.cn
+      orcid: "https://orcid.org/0009-0000-3310-5528"
+  year: 2026
+  notes: "Preprint, 14 December 2026."

@@ -1,0 +1,1207 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=29mm,top=27mm,bottom=29mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage{fancyhdr,xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{RGB}{22,64,97}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdfauthor={Chucheng Xiang},
+  pdftitle={Five-part Borsuk partitions in four dimensions at small and large circumradius},
+  pdfsubject={Computer-assisted bounds for sets of prescribed circumradius},
+  pdfkeywords={Borsuk problem, discrete geometry, circumradius, diameter partition}}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textsc{Five-part Borsuk partitions in four dimensions}}
+\fancyhead[R]{\small Chucheng Xiang}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\parskip}{1pt}
+\raggedbottom
+\widowpenalty=10000 \clubpenalty=10000
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{cert}[theorem]{Certificate}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\SO}{\operatorname{SO}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rlo}{r_{\mathrm{s}}}
+\newcommand{\rhi}{r_{\mathrm{l}}}
+\newcommand{\anc}{S_*}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\scores}{\theta}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Five-part Borsuk partitions in four dimensions\\[4pt]
+at small and large circumradius\par}
+\vspace{13pt}
+{\large Chucheng Xiang\par}
+\vspace{4pt}
+{\small \href{mailto:xcc2020@mail.ustc.edu.cn}{\nolinkurl{xcc2020@mail.ustc.edu.cn}}
+\quad\textbar\quad
+\href{https://orcid.org/0009-0000-3310-5528}{ORCID 0009-0000-3310-5528}\par}
+\vspace{7pt}
+14 December 2026
+\end{center}
+\begin{abstract}
+Let \(D>0\) and \(R\) be the diameter and circumradius of a bounded
+subset of Euclidean four-space. We give computer-assisted proofs that
+five parts of strictly smaller diameter suffice if
+\(R^2/D^2\le 0.30922\) or \(R^2/D^2\ge 0.36635\).
+In the first range we extend Pullagurla's three-phase argument by a new
+integer certificate. In the second, we remove a contact of least weight,
+bound its height by an inverse Gram matrix estimate, and use a sixth-order
+enclosure in the polar frame of the other four contacts. A partition
+by ordered coordinate gaps, following Peng and Wu, gives diameter at most
+\(0.999983828D\) in the second range. We also prove a four-point
+sufficient condition and exhibit a contact lens on which the ordered
+rule fails but five asymmetric affine scores succeed. The interval
+\(0.30922<R^2/D^2<0.36635\) is not settled in general.
+\end{abstract}
+
+\section{Results and scope}
+For a bounded set \(K\subset\R^4\) of positive diameter \(D\), put
+\[
+ R(K)=\min_{o\in\R^4}\sup_{x\in K}\norm{x-o},
+ \qquad r=\frac{R(K)^2}{D^2}.
+\]
+Borsuk's question \cite{Bor} asks, in this dimension, whether every such
+set admits a partition into at most five sets of diameter less than \(D\).
+The vertices of a regular four-simplex require five. After bounds of
+eight \cite{TV} and seven \cite{ABPR}, six were shown to suffice by
+Chalmers \cite{Cha} and, independently, Tolmachev \cite{Tol}.
+We address two ranges in which one can dispense with the sixth part.
+
+\begin{theorem}\label{thm:main}
+Write
+\[
+ \rlo=\frac{15461}{50000}=0.30922,\qquad
+ \rhi=\frac{7327}{20000}=0.36635.
+\]
+If \(r\le\rlo\) or \(r\ge\rhi\), then \(K\) admits a partition into
+at most five sets of diameter strictly less than \(D\).
+For \(r\ge\rhi\) the diameters can be bounded by \(0.999983828D\).
+\end{theorem}
+
+\begin{theorem}[Four anchors]\label{thm:anchors}
+If the closed convex hull of \(K\) contains four points whose own
+minimum enclosing radius is at least \(\sqrt{0.3641}\,D\), then
+five parts of diameter at most \(0.999912490D\) suffice.
+\end{theorem}
+
+Neither theorem assumes finiteness or constant width. The numerical
+claims are proved by the finite checks specified below; the geometric
+reductions are mathematical arguments, not formal proof scripts.
+All terminating decimals in inequalities and certificate parameters
+denote exact rational numbers.
+
+\subsection{Comparison with earlier results}
+Pullagurla \cite[Theorem~1]{Pul} obtained \(r\le0.3092\). We keep
+the rotation subgroups and phase parameters of that proof. The change
+is a new exclusion tree at a larger endpoint, verified with the
+original checkers. We give the reduction and its parameter checks in
+Sections~\ref{sec:small}--\ref{sec:lowcheck} to specify exactly what is
+needed from the computation.
+
+For large radius, Peng and Wu \cite[Theorem~1.1]{PW} obtained
+\(r\ge0.373\) in version 3.1.0, strengthening the threshold \(0.374\)
+of version 3.0.0. Their construction partitions the full contact lens,
+the intersection of the enclosing ball with the diameter balls about
+the contacts. We use their polar frame and their central and four
+peripheral labels. We choose the face differently, retain a constraint
+from the omitted contact, and bound a matrix series by averaging
+ordered products. When we invoke Theorem~\ref{thm:anchors}, we also
+use the width of the \emph{set being partitioned}. Thus we improve the
+radius-only sufficient condition for \(K\), not the asserted range
+for an entire contact lens. A cover by five balls each of diameter
+strictly less than \(D\), as in \cite{Yu}, is a stronger conclusion
+than a five-partition.
+
+A related four-contact calculation \cite{Sag} treats \(r\ge0.365\)
+when four contacts support the enclosing ball. Theorem~\ref{thm:anchors}
+allows recentering at an arbitrary qualifying quadruple. Bounds for
+sets with a prescribed number of diameter pairs \cite{Haar} have a
+different hypothesis. None of these comparisons asserts optimality.
+
+\subsection{Normalization}
+We scale to \(D=1\). Taking the closed convex hull preserves both
+diameter and circumradius: balls are closed and convex, and distances
+between convex combinations are bounded by the original diameter.
+Write \(K\) for this normalized compact convex set. A cover gives a partition by
+assigning each point to its first covering set, so that closed pieces
+may overlap. Restriction to the original set and rescaling conclude
+both arguments. We use Euclidean norms, and the operator norm for
+matrices. Balls are closed unless indicated otherwise.
+
+\section{A face chosen by the contact weights}\label{sec:contacts}
+Translate the center of the minimum ball to zero. Zero belongs to the
+convex hull of the contacts, those \(p\in K\) with \(\norm p^2=r\).
+Otherwise a strict separating vector has positive inner product with
+all contacts. Moving the center a little along that vector decreases
+the maximum distance: use compactness first on a neighborhood of the
+contacts, then on its complement. Choose an inclusion-minimal system
+of contacts with
+\[
+ \sum_{i=1}^k\lambda_i p_i=0,\qquad
+ \lambda_i>0,\qquad \sum_{i=1}^k\lambda_i=1 .
+\]
+The selected contacts are affinely independent, so \(k\le5\). As in
+\cite{ABPR,Cha}, one has
+\begin{equation}\label{eq:variance}
+ 2r=\sum_{i,j}\lambda_i\lambda_j\norm{p_i-p_j}^2
+ \le1-\sum_i\lambda_i^2\le1-\frac1k .
+\end{equation}
+In particular \(r\le2/5\), and for \(r\ge\rhi\) we have \(k=4\)
+or \(5\). Four contacts already give the hypothesis of
+Theorem~\ref{thm:anchors}, which we will prove independently.
+
+Suppose \(k=5\). Take \(\mu=\lambda_5=\min_i\lambda_i\) and write
+\begin{equation}\label{eq:height}
+ p_i=(b_i,-h)\quad(1\le i\le4),\qquad p_5=(Y,T),
+ \qquad S=\norm{b_i}^2=r-h^2 .
+\end{equation}
+Here the horizontal space is three-dimensional, \(h>0\), and
+\begin{equation}\label{eq:T}
+ T=h(1-\mu)/\mu\ge4h,\qquad
+ h^2\le r/16,\qquad \norm Y^2=r-T^2 .
+\end{equation}
+For \(i\ne j\) set \(\delta_{ij}=1-\norm{p_i-p_j}^2\), and set
+\(\delta_{ii}=0\). Let \(\Delta_5=(\delta_{ij})\) and let \(\Delta\)
+be its leading four-by-four submatrix. Write \(g=1-2r\). The convention
+on the diagonal gives
+\begin{equation}\label{eq:gram}
+ G=I+\Delta_5=(2\ip{p_i}{p_j}+g)_{ij},
+ \qquad G\lambda=g\one .
+\end{equation}
+In particular \(\lambda_i\le g\). Every row sum of \(\Delta_5\) is
+at most \(\rho=g/\mu-1\), by nonnegativity and minimality of \(\mu\).
+
+\begin{lemma}[The lightest contact]\label{lem:light}
+In the notation of \eqref{eq:height},
+\begin{equation}\label{eq:mu}
+ \mu\le\min\left\{\frac15,\ \frac g2+\frac{h^2}{g+2h^2}\right\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The vectors \((\sqrt2p_i,\sqrt g)\) are independent and have Gram
+matrix \(G\). The squared distance of the fifth vector from the span
+of the first four is \(2g(T+h)^2/(g+2h^2)\): the horizontal
+differences span three dimensions, leaving the distance from
+\((\sqrt2T,\sqrt g)\) to the line through \((-\sqrt2h,\sqrt g)\).
+By the Schur complement,
+\[
+ (G^{-1})_{55}=\frac{\mu^2(g+2h^2)}{2gh^2}.
+\]
+If \(\mu\le g/2\) there is nothing to prove. Otherwise \(\rho<1\)
+and the spectrum of \(\Delta_5\) lies in \([-\rho,\rho]\). On this
+interval \((1+x)^{-1}\le(1-x)/(1-\rho^2)\). The diagonal of
+\(\Delta_5\) vanishes, so \((G^{-1})_{55}\le1/(1-\rho^2)\).
+Since \(1-\rho^2=g(2\mu-g)/\mu^2\), this is \eqref{eq:mu}.
+\end{proof}
+
+\subsection{The four projected contacts}
+Let \(s_0=\sum_{i<j\le4}\delta_{ij}\). We need to know that \(S\)
+is the squared \emph{minimum} radius of the four points. It would
+not suffice that they lie on a sphere of that radius.
+
+\begin{lemma}\label{lem:face}
+If \(r\ge\rhi\) then \(s_0<1\) and zero is a positive convex
+combination of \(b_1,\ldots,b_4\). Moreover, with \(d=3/8-S\),
+\begin{equation}\label{eq:s}
+ 0\le d,\qquad s_0\le\frac{16d}{1-8d}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put \(a_0=(1-\mu)/4\). Removing the deficit terms incident to
+contact five from \eqref{eq:variance}, using
+\(\sum_{i\le4}\lambda_i\delta_{i5}=g-\mu\), gives the identity
+\begin{equation}\label{eq:s-first}
+ \frac12\sum_{i\le4}(\lambda_i-a_0)^2+
+ \sum_{i<j\le4}\lambda_i\lambda_j\delta_{ij}
+ =(1-2\mu)(3/8-r)+3\mu^2/8 .
+\end{equation}
+Write the two smallest weights among the first four as
+\(a_0-z\pm v\). The two others have mean \(a_0+z\). If \(s_0\ge1\)
+the left side is at least
+\[
+ 2z^2+v^2+(a_0-z)^2-v^2\ge 2a_0^2/3\ge2/75 .
+\]
+The right side is strictly smaller: substitute \(r=\rhi\) for an
+upper bound, then check \(\mu=0,1/5\) by convexity.
+
+Now all row sums of \(\Delta\) are below one, so
+\[
+ (I+\Delta)^{-1}\one=(I-\Delta^2)^{-1}(I-\Delta)\one>0
+\]
+componentwise by the geometric series. Normalize this vector to
+weights \(\alpha_i\) of sum one. The horizontal Gram matrix equals
+\((I+\Delta)/2+(S-1/2)\one\one\trans\); hence
+\(\sum\alpha_i b_i\) is orthogonal to all differences \(b_i-b_j\)
+and vanishes. The center is optimal since the weighted mean squared
+distance to any center \(x\) is \(S+\norm x^2\).
+
+With \(\alpha_i\) replacing \(\lambda_i\), the variance identity for
+these four contacts gives
+\[
+ d=\frac12\sum_i(\alpha_i-1/4)^2+
+       \sum_{i<j\le4}\alpha_i\alpha_j\delta_{ij}.
+\]
+Writing the two smallest \(\alpha_i\) as \(1/4-z\pm v\) now gives
+\[
+ d\ge 2z^2+s_0(1/4-z)^2+(1-s_0)v^2
+ \ge \frac{s_0}{16+8s_0}.
+\]
+Here \(S\ge15r/16\), so \(1-8d>0\), as needed.
+\end{proof}
+
+Put \(\anc=0.3641\). If \(S\ge\anc\), apply the four-anchor theorem.
+By \eqref{eq:T} this covers in particular \(r\ge0.3884\), since
+\(15(0.3884)/16=0.364125\). It remains to work with
+\begin{equation}\label{eq:domain}
+ \rhi\le r\le0.3884,\qquad 0\le h\le0.156,\qquad
+ 16h^2\le r,\qquad r-h^2<\anc.
+\end{equation}
+The last condition also ensures \(h>0\).
+
+\section{Uniform inequalities in a tetrahedral frame}\label{sec:polar}
+This section treats both the projected tetrahedron and a tetrahedron
+of four anchors in its own centered coordinates. Identify the horizontal
+space with \(\one^\perp\subset\R^4\). Define
+\[
+ e=\one/4,\quad P=I-\one e\trans,\quad
+ M=P\Delta P,\quad A=(I+M)^{1/2},\quad v=P\Delta e .
+\]
+Write \(B\) for the matrix with columns \(b_i\). Since
+\((BP)\trans BP=P(I+\Delta)P/2\), we can rotate or reflect
+horizontal coordinates so that \(BP=AP/\sqrt2\). Furthermore
+\(PB\trans Be=v/2\), whence \(Be=A^{-1}v/\sqrt2\). Thus for
+every column \(w\) of sum one the polar representation is
+\begin{equation}\label{eq:polar}
+ \sqrt2\,Bw=A Pw+A^{-1}v .
+\end{equation}
+The use of this frame and of ordered gaps below follows \cite{PW}.
+We will control each gap coefficient directly rather than enclose
+each site in a ball of uniform error.
+
+\subsection{Bounds on a parameter rectangle}
+Suppose \(l\le r\le u,\ a\le h\le b\), with \(a>0\).
+Use the constants
+\begin{align}
+ G_0&=1-2l,\qquad d_* = 3/8-l+b^2,\qquad s=16d_* /(1-8d_*),\notag\\
+ n&=\min\{s,\ G_0(1+\sqrt u/a)-1\},\qquad V=n/4 .
+ \label{eq:n}
+\end{align}
+Only rectangles on which \(0\le s,n<1\) are used.
+By Lemma~\ref{lem:face}, \(s_0\le s\). Also
+\(\mu=h/(h+T)\ge a/(a+\sqrt u)\). Hence the maximum row sum
+of \(\Delta\) is at most \(n\) and \(\norm M\le n\).
+The four components of \(\Delta\one\) belong to \([0,n]\);
+their variance is at most \(n^2/4\), so \(\norm v\le V\).
+For the four-anchor calculation at \(a=b=0\) we simply take \(n=s\).
+
+Write a point as \((x,t)\), with \(\sum x_i=0\), and put
+\(q=\norm x^2+t^2\). Temporarily permute coordinates and contact
+indices together so \(x_1\ge x_2\ge x_3\ge x_4\).
+With \(z_j=x_j-x_{j+1}\) and \(X_j=P\sum_{i=1}^j e_i\) for the
+standard basis \(e_i\), we have
+\[
+ x=\sum_{j=1}^3z_jX_j,\qquad
+ \norm{X_j}^2=j(4-j)/4 .
+\]
+Here \(z_j\ge0\); all scalar products \(X_i\trans X_j\) are
+nonnegative. Let \(w_k\) give weight \(1/k\) to the last \(k\)
+coordinates and zero to the others, for \(k=1,2,3\).
+We seek lower bounds \(C_{kj}\le-2X_j\trans B w_k\) valid for every
+permutation. Averaging the \(k\) corresponding inequalities
+\(\norm{(x,t)-p_i}^2\le1\) then gives
+\begin{equation}\label{eq:averaged}
+ q+\sum_{j=1}^3 C_{kj}z_j+(a+b)t
+ \le 1-l+(b-a)L_t .
+\end{equation}
+We use \(L_t=0.61\) for \(u\le0.371\) and \(0.625\) otherwise,
+so that \(\lvert t\rvert\le\sqrt u\le L_t\) on \eqref{eq:domain}.
+For \(a=b=0\) no bound on \(t\) is needed for this step.
+
+\subsection{A sixth-order enclosure by sampling without replacement}
+Fix \(X=X_j,\ w=w_k\) and let \(c_i=\binom{1/2}{i}\).
+By \eqref{eq:polar} and \(\binom{-1/2}{i-1}=2i c_i\), the degree
+\(N\) truncation of \(\sqrt2 X\trans Bw\) is
+\begin{equation}\label{eq:series}
+ X\trans w+\sum_{i=1}^N c_i X\trans(P\Delta)^i
+                  \bigl(w+(2i-1)e\bigr).
+\end{equation}
+Indeed \(Pw=w-e\), and \(M^{i-1}v=(P\Delta)^ie\).
+Absolute convergence holds since \(\norm M\le n<1\).
+
+For an unordered edge \(f\) of four labels let \(E_f\) have ones in
+its two symmetric positions and zeros elsewhere. Write \(E_0=0\).
+For \(s>0\) draw \(E_f\) with probability \(\delta_f/s\) and \(E_0\)
+with the remaining probability. Draws in this argument are a device
+for bounding a polynomial, not a randomized verification.
+
+\begin{lemma}\label{lem:draws}
+Let \(W_1,\ldots,W_N\) be independent draws as above. In the sum in
+\eqref{eq:series}, replace \((P\Delta)^i\) by
+\(s^i P W_1 P W_2\cdots P W_i\). For each count vector of the seven
+types, average the resulting sum over all orderings with those counts,
+and call the maximum of the averages \(U_{kj}\). The sum in
+\eqref{eq:series} is at most \(U_{kj}\), uniformly in \(\Delta\).
+\end{lemma}
+\begin{proof}
+By independence, the expectation of each ordered product is
+\((P\Delta)^i\) after multiplication by \(s^i\). No commutation of
+random matrices is used. Conditional on the counts, the order is
+uniform. Thus the desired sum is a convex combination of the listed
+averages. Counts of probability zero can only enlarge their maximum.
+If \(s=0\), use zero for the sum.
+\end{proof}
+
+We take \(N=6\), so the number of count vectors is
+\(\binom{12}{6}=924\). For clarity, the integer recurrence in
+\file{large.py} is the following. For a multiset with count vector
+\(m\), define \(F_0(m)=I\) and
+\[
+ F_i(m)=\sum_{f:\,m_f>0}m_f(4PE_f)F_{i-1}(m-\mathbf e_f).
+\]
+Here \(\mathbf e_f\) removes one draw of type \(f\). The zero type
+contributes nothing. Divide by \(4^iN(N-1)\cdots(N-i+1)\) to
+obtain the conditional average of the product. The integer vector
+\(12(w+(2i-1)e)\) clears all remaining coordinate denominators.
+
+The absolute tail of \eqref{eq:series} is bounded by
+\begin{align}
+ E_{kj}={}&\norm{X_j}\left[
+ \norm{Pw_k}\left(1-\sqrt{1-n}-\sum_{i=1}^N|c_i|n^i\right)\right.\notag\\[-2pt]
+ &\hspace{39mm}\left.{}+
+ V\left((1-n)^{-1/2}-\sum_{i=1}^N2i|c_i|n^{i-1}\right)\right].
+ \label{eq:tail}
+\end{align}
+This follows by bounding the omitted terms of \(A Pw_k\) and
+\(A^{-1}v\) separately by their scalar series at \(-n\).
+Since \(\norm{Pw_k}^2=1/k-1/4\), we can take \(C_{kj}\) to be
+an outward lower rounding of
+\begin{equation}\label{eq:coefficient}
+ -\sqrt2\left(
+  \frac{\max(k+j-4,0)}{k}-\frac j4+U_{kj}+E_{kj}
+ \right).
+\end{equation}
+The calculation is independent of the labeling of the deficits.
+
+\subsection{The omitted ball}\label{sec:omitted}
+For rectangles in \eqref{eq:domain} put
+\begin{align*}
+ \mu_*&=\min\{1/5,\ G_0/2+b^2/(G_0+2b^2)\},\\
+ m&=a(1/\mu_*-1),\qquad Y_*=\sqrt{u-m^2},\qquad
+ Z_0=\tfrac{\sqrt3}{2}Y_* .
+\end{align*}
+The bound in Lemma~\ref{lem:light} is increasing in \(g,h\) here:
+\(2(0.156)^2<(1-2\cdot0.3884)^2\). Consequently
+\(\mu\le\mu_*,\ T\ge m,\ \norm Y\le Y_*\).
+Direct Cauchy--Schwarz gives \(X_3\trans Y\le Z_0\). A more useful
+inequality takes account of how large \(T\) can be when this scalar
+product is large.
+
+\begin{lemma}\label{lem:cap}
+Set
+\[
+ Z_1=\frac{G_0/\mu_*-1}{4\sqrt2}
+       +\frac{\sqrt3}{2}Y_*(1-\sqrt{1-n}),\qquad Z=\min(Z_0,Z_1).
+\]
+If \(2u+u\sqrt{4u/3}/\sqrt2<1\), every point of the contact lens
+satisfies
+\begin{equation}\label{eq:cap}
+ q-2mt-2Y_*\left(\tfrac{\sqrt3}2 z_1+z_2\right)-2Z z_3\le1-l .
+\end{equation}
+\end{lemma}
+\begin{proof}
+With \(Z_0\), use \(\norm{(x,t)-p_5}^2\le1\) and \(T\ge m\)
+when \(t\le0\); for \(t\ge0\) the claim follows from \(q\le u\).
+For \(Z_1\), let \(w'_i=\delta_{i5}\) for \(i\le4\). Equation
+\eqref{eq:gram} gives \(Pw'=\sqrt2 AY\). The nonnegative components of
+\(w'\) sum to at most \(\rho\), and \(X_3=(1,1,1,-3)\trans/4\).
+As \(\norm{I-A}\le1-\sqrt{1-n}\), we obtain
+\[
+ X_3\trans Y\le\frac{\rho}{4\sqrt2}
+      +\tfrac{\sqrt3}2Y_*(1-\sqrt{1-n})
+ \le Z_1+\gamma(T-m),\qquad \gamma=\frac{G_0}{4\sqrt2\,a}.
+\]
+The second inequality uses \(1/\mu=1+T/h\).
+If \(t+\gamma z_3\le0\), the excess term is absorbed by the change
+from \(-2Tt\) to \(-2mt\). Otherwise the left side of \eqref{eq:cap}
+with \(Z_1\) is at most
+\[
+ u+2(m\gamma-Z_1)z_3
+ \le u+\frac{u}{\sqrt2}\sqrt{4u/3}<1-l,
+\]
+using \(m\gamma-Z_1\le(1-G_0)/(4\sqrt2)\) and
+\(q\ge3z_3^2/4\).
+\end{proof}
+
+In \eqref{eq:n}--\eqref{eq:cap}, a square root of \(x\ge0\) is
+enclosed between \(j/10^{10}\) and \((j+1)/10^{10}\), where
+\(j=\lfloor\sqrt{\lfloor10^{20}x\rfloor}\rfloor\). Norm and error
+bounds are rounded up; \eqref{eq:coefficient} is rounded down to a
+multiple of \(10^{-7}\). In particular the choice of endpoint for
+\(\sqrt2\) in this last multiplication depends on the sign.
+
+\section{Five labels and the large-radius certificate}\label{sec:largecheck}
+Given four rational numbers \(\theta_1,\dots,\theta_4\), assign the
+central label when
+\begin{equation}\label{eq:rule}
+ t\ge \theta_1 z_1+\theta_2 z_2+\theta_3 z_3+\theta_4 .
+\end{equation}
+Otherwise use the \emph{original} index of a largest horizontal
+coordinate; break ties by the least such index. For bounds we include
+the equality case in both closed regions. A single set of coefficients
+is used throughout a rectangle. It is not necessary to choose the
+same coefficients for different rectangles.
+
+Define
+\[
+ H=\begin{pmatrix}
+  3&2&1&0\\-1&2&1&0\\-1&-2&1&0\\-1&-2&-3&0\\0&0&0&4
+ \end{pmatrix},\qquad
+ B_0=\tfrac14 H\trans H,\qquad
+ y=(z_1,z_2,z_3,t)\trans .
+\]
+Thus \(Hy/4=(x,t)\) in sorted coordinates and \(q=y\trans B_0y/4\).
+Let \(\sigma_0\) reverse the four horizontal coordinates and
+\(\sigma_1\) reverse only the last three, leaving the height fixed.
+By rearrangement, for two central points with sorted data \(y,y'\),
+their squared distance is at most
+\[
+ f_0(y,y')=\tfrac1{16}\norm{Hy-\sigma_0 Hy'}^2.
+\]
+For a common peripheral label the largest coordinates are matched,
+giving the corresponding bound \(f_1\) with \(\sigma_1\). This use
+of rearrangement is valid even when the two sorting permutations or
+the active ball constraints differ.
+
+\subsection{The finite polytope check}
+Start from \(0\le z_j\le1\), \(-1\le t\le1\), and intersect with
+the appropriate side of \eqref{eq:rule}. The initial bounds follow
+from \(q\le0.3884\) and \(q\ge3z_j^2/4\). Besides the score plane,
+every constraint to be imposed has the form
+\[
+ q(y)+p\trans y+c\le0.
+\]
+At any rational \(v\), the following half-space contains the entire
+feasible set:
+\begin{equation}\label{eq:tangent}
+ (B_0v/2+p)\trans y+c-q(v)\le0 .
+\end{equation}
+Indeed the difference of the two left sides is \(q(y-v)\ge0\).
+Round each endpoint of a current worst vertex pair to a multiple of
+\(10^{-4}\) and use the resulting \(v\)'s to add violated cuts.
+The rounding chooses tangency points; it does not approximate the
+inequality. For the final rational polytope \(P_i\), it suffices to
+compute
+\begin{equation}\label{eq:vertex}
+ \max\{ f_i(y,y'): y,y'\text{ vertices of }P_i\}.
+\end{equation}
+This follows by writing each argument as a convex combination of
+vertices and using convexity separately. Both reversals are
+involutions, so unordered pairs, including the diagonal, suffice.
+
+The checker clips using integer homogeneous coordinates. For a cut
+\(a\trans p\le0\) in these coordinates, a crossing of \(p\) and \(q'\)
+with positive and negative evaluations \(A,B\), respectively, yields
+the primitive representative of \(Aq'-Bp\). Vertex generation uses
+common tight rows to identify edges. The following independent test
+checks the resulting list from the final half-spaces alone.
+
+\begin{lemma}[Completeness test]\label{lem:complete}
+Let \(P\) be a bounded polytope in \(\R^d\). Suppose a nonempty
+list of distinct feasible points has \(d\) independent tight
+normals at each point. For each listed point and every choice of
+\(d-1\) independent tight rows, consider the line determined by
+those rows. If either direction of that line is feasible for a
+positive step, require a second listed point on the line. If all
+requirements hold, the list contains every vertex.
+\end{lemma}
+\begin{proof}
+The rank test makes every listed point a vertex. Each incident edge
+is cut out by tight rows of rank \(d-1\), including any equations
+of the affine hull. On its line only the two endpoints can be
+vertices. Thus the list contains every vertex adjacent to any of
+its members. The graph of a polytope is connected.
+\end{proof}
+
+The routine \file{complete} tests ranks by fraction-free elimination
+and computes a line direction by signed minors. Where the tuple is
+not shared with another vertex, there must be both a positive and
+a negative dot product with the active normals for any nonzero
+such direction. The homogeneous coordinates have positive last
+entry and greatest common divisor one.
+
+\subsection{Four anchors}
+\begin{proof}[Proof of Theorem~\ref{thm:anchors}]
+Recenter at the minimum ball of the four points alone, and denote
+its squared radius by \(S\). By \eqref{eq:variance}, \(S\le3/8\);
+three supporting points would give \(S\le1/3\). Thus all four
+are contacts, with positive weights \(\alpha_i\) giving center zero.
+Take their span as the horizontal space. Their row identities as
+in \eqref{eq:gram} imply
+\[
+ \alpha_i\le 1-2S,\qquad
+ \alpha_i\ge1-3(1-2S)\ge 1-3(1-2\anc).
+\]
+The variance formula for \(d=3/8-S\) therefore gives
+\(s_0\le(3/8-\anc)/(1-3(1-2\anc))^2<1\).
+The last step of Lemma~\ref{lem:face} applies, giving
+\eqref{eq:s}.
+
+All points of the closed convex hull lie in the four unit balls
+about the anchors. Their center-weighted inequality gives
+\(q\le1-S\le0.6359\), hence \(z_j\le1\) and \(\lvert t\rvert\le1\).
+The extrema of \(t\) differ by at most one. By choosing the sign of
+the vertical axis, we can arrange \(t\ge-1/2\) on the set.
+This is the step that need not hold on the full intersection of
+the four balls.
+
+Use only the three inequalities \eqref{eq:averaged} for
+\((l,u,a,b)=(0.3641,0.375,0,0)\) and the initial box with
+\(-1/2\le t\le1\). In particular there is no constraint \(q\le u\).
+Use the score
+\[
+ \theta=(0.45379091,\ 0.44534610,\ 0.24497089,\ 0.00350339).
+\]
+The exact check \file{criterion} gives 74 central vertices and 88
+peripheral vertices. The upward diameter bounds from
+\eqref{eq:vertex} are respectively \(0.999833232\) and
+\(0.999912490\), proving the claim.
+\end{proof}
+
+\subsection{The covering table}
+\begin{cert}\label{cert:large}
+The 149 rows of \file{certificates/large.json} cover
+\eqref{eq:domain}. For each row the three inequalities
+\eqref{eq:averaged}, the omitted-ball constraint \eqref{eq:cap}
+and \(q\le u\), together with \eqref{eq:rule}, give both diameter
+bounds strictly below \(0.999983828\).
+\end{cert}
+\begin{proof}[Verification]
+Each row is \((l,u,a,b,\theta)\) with rational endpoints and four
+decimal coefficients. Sorting the endpoints together with the edges
+of \([\rhi,0.3884]\times[0,0.156]\) gives 330 elementary closed
+rectangles. For an elementary rectangle \([l',u']\times[a',b']\)
+the checker tests, in order:
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Test & Count\\
+\midrule
+\(l'-(b')^2\ge\anc\) (four anchors) & 91\\
+\(16(a')^2>u'\) (impossible by \eqref{eq:T}) & 9\\
+Contained in one row of the table & 230\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus closed boundaries are checked, not just area. Each row is then
+verified independently by the two polytope checks. The largest result
+occurs on
+\[
+ [0.36635,0.3665]\times[0.072,0.076],\quad
+ \theta=(0.43946432,0.36838286,0.20035981,-0.00411657).
+\]
+The two vertex counts are 54 and 81. The peripheral comparison
+gives the larger squared bound, \(0.999967654462\ldots\).
+The program compares the exact maximum to \(0.999983828^2\).
+The search that suggested the rows is not used by this check.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} for \(r\ge\rhi\)]
+With four contacts, or with \(S\ge\anc\) after deletion of a
+lightest contact, apply Theorem~\ref{thm:anchors}. Otherwise
+Lemma~\ref{lem:face} and \eqref{eq:T} put the parameters in
+\eqref{eq:domain}. A row given by Certificate~\ref{cert:large}
+applies to every point of the set, and the five labels give the
+claimed partition.
+\end{proof}
+
+\section{Small radius: excluding bad orientations}\label{sec:small}
+Here the set need only lie in \emph{some} ball of squared radius
+\(\rlo\). Use its center as origin and work throughout this section
+at the fixed value \(r=\rlo\). The reduction is due to
+Pullagurla \cite[Section~3]{Pul}. We give the details at the
+new endpoint; the change of radius affects the feasible directions,
+the minimum lengths of the endpoints, and the finite checks.
+
+Let \(v_1,\ldots,v_5\) be unit regular simplex vectors in
+\(\R^4\), with pairwise inner products \(-1/4\). The \(j\)-th
+closed cone is
+\[
+ C_j=\{x:\ip{x}{v_j}\ge\ip{x}{v_i}\text{ for all }i\}.
+\]
+It is generated by \(a_i=-v_i\), \(i\ne j\): the four generators are
+independent and the inequalities on their coefficients are exactly
+nonnegativity. An orientation \(Q\in\SO(4)\) is bad if a diameter
+pair of \(K\) lies in the same \(QC_j\). It suffices to find one
+orientation that is not bad, since the five intersections are
+compact. We will bound the Haar probability of the bad orientations.
+
+\subsection{Localizing an endpoint}
+Undo the rotation. If \(tu,\tau w\) form a diameter pair in one
+cone with \(u,w\) unit, both \(t,\tau\) are positive and at most
+\(\sqrt r\). Since \(2r<1\), \(\ip uw<0\), and
+\begin{equation}\label{eq:M}
+ -\ip uw\ge M=\frac1{2r}-1=\frac{9539}{15461},
+ \qquad M^2=\frac{90992521}{239042521}>\frac38 .
+\end{equation}
+Relabel the four generators of the cone and write
+\(u=p/\norm p\), \(p=\sum_{i=1}^4 p_i a_i\), with \(p_i\ge0\),
+\(\sum p_i=1\). Here the \(p_i\) are scalars, unrelated to the
+contacts in Section~\ref{sec:contacts}. Let \(b\) be the nearest
+point in the cone to \(-p\). Then \(-p-b\) is orthogonal to \(b\)
+and has nonpositive inner product with the generators. It follows
+that \(\nu=\norm b/\norm p\) is the greatest possible negative
+cosine against a unit vector in the cone, since \(\norm b>0\)
+by \eqref{eq:M}. In particular \(\nu\ge M\).
+
+\begin{lemma}\label{lem:two}
+Exactly two generators have positive coefficients in \(b\).
+If their indices are 3 and 4, set
+\[
+ s=p_3+p_4,\quad d=p_1-p_2,\quad f=p_3-p_4,\qquad
+ W=9-30s+30s^2+15d^2+15f^2.
+\]
+Then
+\begin{equation}\label{eq:smallbox}
+ 0\le s\le1/10,\quad |d|\le(1-s)/3,\quad |f|\le s,\qquad
+ \nu^2=\frac{(2-5s)^2+15f^2}{W}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Four active generators would imply \(b=-p\), impossible in this
+pointed cone. On the active span \(b\) is the orthogonal projection.
+For the singleton \(4\), put \(S_3=p_1+p_2+p_3\); feasibility gives
+\(S_3\ge4p_4\). The Gram matrix gives
+\[
+ \tfrac38\norm p^2-\norm b^2
+ =\tfrac5{32}\sum_{1\le i<j\le3}(p_i-p_j)^2
+     +\tfrac5{16}p_4(S_3-2p_4)\ge0 .
+\]
+For active set \(2,3,4\) the coefficients of \(b\) are
+\(p_1/2-p_i\), \(2\le i\le4\). Now
+\[
+ \tfrac38\norm p^2-\norm b^2
+ =\tfrac58\left\{\sum_{i=2}^4 p_i(p_1/2-p_i)
+              +\tfrac12\sum_{2\le i<j\le4}p_i p_j\right\}\ge0 .
+\]
+Both cases contradict \eqref{eq:M}.
+
+For two active generators the projection coefficients are
+\((2-5s\mp3f)/6\), so \(5s+3|f|\le2\). The residual inequalities
+at generators 1 and 2 give \(p_i\ge(1-s)/3\), \(i=1,2\).
+Expansion gives \(24\norm p^2=W\) and the formula for \(\nu^2\).
+It decreases with \(d^2\) and increases with \(f^2\). For
+\(1/4\le s\le 2/5\) substitute \(d=0,\ |f|=(2-5s)/3\) to get
+\[
+ \nu^2\le\frac{8(2-5s)^2}{215s^2-190s+47}\le\frac8{23}.
+\]
+The last rational function is nonincreasing there, by differentiation.
+For smaller \(s\), substitute \(|f|\le s\) to obtain
+\begin{equation}\label{eq:smallL}
+ 15M^2d^2\le L(s)=4-20s+40s^2-M^2(9-30s+45s^2).
+\end{equation}
+The quadratic is convex and negative at both \(1/10\) and \(1/4\).
+This proves the claim.
+\end{proof}
+
+The complementary indices \(I=\{1,2\}\) form the leading pair of
+the endpoint. The unit bisector \(w_I\) of the two leading rays has
+inner product \(C=(3-5s)/\sqrt W\) with \(u\). In fact
+\[
+ 4(3-5s)^2-9(4-20s+40s^2)=20s(3-13s)\ge0,
+ \qquad C\ge3\nu/2\ge3M/2>0.92 .
+\]
+If the leading pairs of two endpoints coincide or overlap, their
+bisectors have inner product 1 or \(1/6\). The angle between the
+endpoints is then at most
+\(\arccos(1/6)+2\arccos(0.92)<\arccos(-3/5)\).
+The latter comparison follows on expanding the cosine and squaring
+the positive sides of the resulting inequality. This contradicts
+\eqref{eq:M}; hence the pairs are disjoint. The omitted simplex
+index and a division of the other four indices into two unordered
+pairs give \(5\cdot3=15\) labels.
+
+\subsection{Rotating two leading pairs}
+For a fixed label \(\{I,J\}\), order the pairs once and identify
+them with \(12,34\). In the bisector plane choose orthonormal axes
+with \(w_I=(1,0)\) and \(w_J=(-2/3,\sqrt5/3)\); the remaining axes
+are the normalized differences \(a_1-a_2,a_3-a_4\).
+Write
+\[
+ U(s,d,f)=\frac{(3-5s,\sqrt5\,s,\sqrt{15}\,d,\sqrt{15}\,f)}{\sqrt W}
+          =(C,Z,P_1,P_2).
+\]
+An \(I\)-leading direction has this form. For the other direction
+use \(V=\mathcal J U\), with the exchange map
+\[
+ \mathcal J(C,Z,P_1,P_2)=
+ \left(\frac{-2C+\sqrt5 Z}{3},\frac{\sqrt5 C+2Z}{3},-P_2,-P_1\right).
+\]
+This orthogonal involution exchanges the pairs and reverses their
+within-pair orders. Let \(R_\phi\) rotate the bisector plane by
+\(\phi\), fixing the other two axes. Then
+\(\mathcal J R_\phi\mathcal J=R_{-\phi}\).
+
+Call an endpoint \emph{admissible} if it has the appropriate form
+\(tU\) or \(tV\), satisfies \eqref{eq:smallbox}, \(\nu^2\ge M^2\),
+and
+\begin{equation}\label{eq:length}
+ \frac{1-r}{\sqrt{1-r+r\nu^2}+\sqrt{r\nu^2}}\le t\le\sqrt r .
+\end{equation}
+This lower bound follows by solving
+\(1\le t^2+r+2t\sqrt r\,\nu\). It is necessary for an endpoint
+of a bad pair, not a claim that every admissible endpoint is realized.
+
+For independent triples indicated by unprimed and primed letters,
+\begin{align}
+ -\ip{U}{R_\phi V'}={}&
+ k(\phi)(CC'-ZZ')-l(\phi)(CZ'+ZC')+P_1P_2'+P_2P_1',\label{eq:angle}\\
+ k(\phi)={}&(2\cos\phi+\sqrt5\sin\phi)/3,\notag\\
+ l(\phi)={}&(\sqrt5\cos\phi-2\sin\phi)/3.\notag
+\end{align}
+For \(0\le\phi\le a_2=0.175\), \(k,l>0\),
+\(k'=l,\ l'=-k\), and \(CC'-ZZ'>0\) since \(C,C'>0.92\)
+and \(0\le Z,Z'<0.4\). Thus the distance between admissible
+\(tU\) and \(R_\phi t'V'\) is strictly increasing in this range.
+
+\begin{cert}[Phase exclusions]\label{cert:phases}
+Set \(b=1.5,\ h_0=0.13962,\ \beta=0.112,\ \delta=0.02762\).
+At \(r=\rlo\) the following hold.
+\begin{enumerate}
+\item For admissible \(x\) of type \(I\) and \(y\) of type \(J\),
+\(\norm{x-R_\phi y}>1\) for \(a_2\le\phi\le b\).
+\item There are no four admissible endpoints \(x_1,y_3,x_2,y_2\)
+of types \(I,J,I,J\), respectively, with \(d_1\ge|d_3|\) and
+\begin{equation}\label{eq:bad}
+\begin{aligned}
+ \norm{x_1-R_{h_0}y_3}&\le1,&\qquad
+ \norm{x_2-R_{\delta}y_3}&\le1,\\
+ \norm{x_1-R_{\beta}y_2}&\le1,&
+ \norm{x_2-y_2}&\ge1 .
+\end{aligned}
+\end{equation}
+Here \(d_1,d_3\) are the \(d\)-coordinates for \(x_1,y_3\).
+\end{enumerate}
+\end{cert}
+We detail the verification in Section~\ref{sec:lowcheck}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} for \(r\le\rlo\)]
+Fix one label and a base orientation \(Q\). On the circle of
+orientations \(QR_\phi\) let \(E\) consist of phases admitting a
+diameter pair of that label. It suffices to use the larger
+set for which there are admissible \(x,y\) of the designated types
+with \(QR_\phi x,QR_\phi y\in K\) and \(\norm{x-y}=1\).
+Use this latter definition; it is compact by projection of a compact
+incidence set. By the first exclusion, two phases in \(E\) cannot
+have circular separation in \([a_2,b]\): pair the earlier \(I\)
+endpoint with the later \(J\) endpoint along the shorter arc.
+
+Since \(2a_2<b\), separation less than \(a_2\) is an equivalence
+relation on \(E\). Each class can be lifted to an arc of length
+less than \(a_2\): lift about one of its points to \((-a_2,a_2)\)
+and apply the forbidden separation to its extreme points. The
+classes are compact, as the complementary classes are separated by
+more than \(b\). Translate the phase origin so a class has extremes
+0 and \(h<a_2\), absorbing the base rotation into \(K\).
+
+If \(h\le h_0\) the class has measure at most \(h_0\).
+Otherwise choose an \(I\) endpoint \(x_1\) at zero and a \(J\)
+endpoint \(R_h y_3\) at \(h\). We may arrange \(d_1\ge |d_3|\).
+Indeed, if \(|d_3|>|d_1|\), apply \(\mathcal J R_{-h}\) to all the points;
+this exchanges the roles and sends phase \(m\) to \(h-m\), preserving
+the measure of the class. If
+needed, negate the last two axes simultaneously to change the
+sign of \(d_1\). These operations preserve the endpoint conditions
+and distances.
+
+A phase \(m\in[\beta,h-\delta]\) in the class would have a diameter
+pair \(R_m x_2,R_m y_2\). The three cross distances between the
+chosen points are at most one. Reducing their phase differences
+from \(h,h-m,m\) to \(h_0,\delta,\beta\), respectively, preserves
+these inequalities by monotonicity. This contradicts
+\eqref{eq:bad}. The class therefore has measure at most
+\(\beta+\delta=h_0\).
+
+Distinct successive classes have intervening gaps longer than \(b\).
+There are at most four, as \(5b>2\pi\). With at most three classes
+the measure is at most \(3h_0\), and \(45h_0=6.2829<2\pi\).
+With four classes it is at most \(2\pi-4b<2/7<2\pi/15\).
+Thus the uniform upper bound on each circle is strictly below
+\(2\pi/15\). Averaging over \(Q\) by right invariance of Haar
+measure shows that a given label has probability less than \(1/15\).
+The subgroups can depend on the label. The union bound gives a
+good orientation, proving the small-radius assertion.
+\end{proof}
+
+\section{The small-radius certificate}\label{sec:lowcheck}
+We describe the proof of Certificate~\ref{cert:phases}. The input
+\file{certificates/small.tree} is a subdivision with rational
+witnesses, not a list of sampled directions. The format and the
+three checking programs are those of \cite{Pul}. For verification
+one may use the arbitrary-precision Python implementation alone;
+it needs no fixed-word-size assumption.
+
+\subsection{Interval enclosures}
+For each endpoint start with
+\([0,1/10]\times[-1/3,1/3]\times[-1/10,1/10]\) in \((s,d,f)\).
+The implementation rounds these bounds outwards on a grid of mesh
+\(10^{-7}\). Only feasible points need be retained. Inequality
+\eqref{eq:smallL} bounds \(d^2\) using the smallest \(s\), and
+bounds \(s\) using the smallest \(|d|\), since \(L'(1/10)<0\)
+and \(L\) is convex. Also enforce \(|f|\le s\). For the remaining
+upper bound on \(\nu^2\) use the smallest \(s,|d|\) and largest
+\(|f|\). To see the required monotonicity, on the initial box
+\[
+ W^2\partial_s(\nu^2)=
+ -150s^2+210s-60+15(50s-20)d^2+15(10-10s)f^2<0 .
+\]
+The signs for \(d^2,f^2\) follow directly from
+\eqref{eq:smallbox}. Reject a box if its upper bound falls below
+\(M^2\). Substitution of the same upper bound in \eqref{eq:length}
+gives a lower bound on the radial variable.
+
+For bounding \(U\), note that
+\(W=(3-5s)^2+5s^2+15d^2+15f^2\).
+The coordinate \(C\) decreases in \(s,|d|,|f|\);
+\(Z\) increases in \(s\) and decreases in \(|d|,|f|\).
+The magnitude of the third coordinate increases in \(s,|d|\)
+and decreases in \(|f|\), and likewise with \(d,f\) exchanged
+for the fourth coordinate. Enclose the signed coordinates accordingly.
+The verifiers use integer square roots and directed integer division.
+The map to \(V\) uses the displayed formula for \(\mathcal J\).
+
+For the first exclusion use the minimum of \(k\) at the endpoints
+of \([a_2,b]\), since \(k>0\) and \(k''=-k\), and an upper bound
+for \(|l|\) at the endpoints, since \(l'=-k\).
+The last two products in \eqref{eq:angle} may be replaced by the
+negative sum of their absolute upper bounds. Thus the two-phase
+check can use nonnegative \(|d|,|f|\), with the signs restored
+adversarially, and subdivide the \(s,|d|\) intervals at each endpoint.
+If a lower bound \(\gamma>0\) on the negative cosine is obtained
+and \(t_1,t_2\) are the radial lower bounds, the test is
+\[
+ t_1^2+t_2^2+2t_1t_2\gamma>1 .
+\]
+In the three-phase check at \(h_0\), signed interval products are
+used instead. All trigonometric bounds in the Python check use
+rational Taylor sums with alternating remainders; the comparisons
+with \(\pi\) use Machin's identity.
+
+\subsection{The three-phase subdivision}
+The twelve parameters are the four triples in the order
+\(x_1,y_3,x_2,y_2\). The first \(d\)-coordinate starts at zero
+on its lower side. A split records a block, a coordinate and an
+interior grid point. Both children include the common boundary.
+A leaf may be rejected because an endpoint has no feasible direction,
+because \(d_1\ge |d_3|\) fails throughout, or because the first
+distance in \eqref{eq:bad} is strictly above one throughout. The
+remaining leaves carry the following quadratic argument.
+
+Let \(g_1,g_2,g_3\) denote one minus the squared distances at
+\(h_0,\delta,\beta\), respectively, and \(g_4=\norm{x_2-y_2}^2-1\).
+Write \(G_i\) for the symmetric matrices of these forms in the
+homogeneous vector \(w=(x_1,y_3,x_2,y_2,1)\in\R^{17}\).
+For \(i\le3\) round the sine and cosine in the off-diagonal blocks
+with absolute error at most \(\eta=10^{-12}\), giving
+\(\widetilde G_i\). For two endpoint vectors \(a,b\), the resulting
+error is bounded by
+\[
+ 2|\ip{a}{\Delta R\,b}|
+ \le 2\eta(\norm a^2+\norm b^2),
+\]
+since \(\norm{\Delta R}\le2\eta\). Put
+\[
+ E=2\eta\,\diag\big((\lambda_1+\lambda_3)I_4,
+       (\lambda_1+\lambda_2)I_4,\lambda_2 I_4,\lambda_3 I_4,0\big).
+\]
+Here \(\lambda_i\) are nonnegative certificate multipliers, not
+contact weights. Each leaf supplies these multipliers and a form
+\[
+ w\trans\Phi w=c+\sum_{j=1}^4
+      \bigl(w_j\trans Q_j w_j+2b_j\trans w_j\bigr),
+\]
+where \(w_j\) is the \(j\)-th four-dimensional block, together
+with rational upper bounds \(m_j\). The three assertions checked are
+\begin{align}
+ \Phi-G_4-\sum_{i=1}^3\lambda_i\widetilde G_i-E
+     &\succeq0, \label{eq:psd}\\
+ w_j\trans Q_j w_j+2b_j\trans w_j&\le m_j
+             \quad\text{on its admissible block},\label{eq:quad}\\
+ c+\sum_{j=1}^4m_j&<0. \label{eq:strict}
+\end{align}
+If the three upper distance bounds in \eqref{eq:bad} held,
+\[
+ g_4\le g_4+\sum_{i=1}^3\lambda_i g_i
+      \le w\trans\Phi w\le c+\sum_j m_j<0 ,
+\]
+contradicting the fourth inequality.
+
+After clearing denominators the Python checker tests
+\eqref{eq:psd} by positive leading principal minors, with exact
+division in fraction-free elimination. In fact all these matrices
+are positive definite. The two C programs instead check a supplied
+triangular factor and a symmetric residual \(R\) satisfying
+\(R_{ii}\ge\sum_{j\ne i}|R_{ij}|\), which suffices for
+positive semidefiniteness.
+For \eqref{eq:quad} bound \(w_j=t(u_0+\xi)\) with \(u_0\) the
+midpoint of an enclosing direction box. The exact decomposition is
+\[
+ t^2u_0\trans Q_j u_0+2t b_j\trans u_0
+ +2t(tQ_j u_0+b_j)\trans\xi+t^2\xi\trans Q_j\xi .
+\]
+Bound the first two terms as a univariate quadratic, including its
+interior maximum if concave. For the linear error use the larger
+absolute endpoint value of each affine coefficient, and for the
+quadratic error use the positive diagonal parts and the absolute
+off-diagonal terms. Subdivide the direction box when this is
+insufficient. This step does not discretize the radial variable.
+
+\begin{proof}[Verification of Certificate~\ref{cert:phases}]
+The exact counts below are for \(30922/100000\), not for the
+previous certificate at \(773/2500\).
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Check & Count\\
+\midrule
+Direction concentration leaves & 6\\
+Two-phase interval leaves & 1,651\\
+Three-phase tree nodes & 178,617\\
+\quad Splits & 89,308\\
+\quad Infeasible endpoint leaves & 68\\
+\quad Ordering leaves & 1,581\\
+\quad Single-distance leaves & 85,086\\
+\quad Quadratic leaves & 2,574\\
+Three-dimensional leaves for \eqref{eq:quad} & 29,925,981\\
+\bottomrule
+\end{tabular}
+\end{center}
+All three programs accept the tree. Its smallest value of
+\(-c-\sum m_j\) on a quadratic leaf is \(6\cdot10^{-8}\).
+This last number is slack in \eqref{eq:strict}, not a bound
+on the decrease in diameter.
+\end{proof}
+
+\section{Reproducibility and limitations}\label{sec:replay}
+The accompanying release contains the two proof inputs and their
+offline checkers. At small radius we started with Pullagurla's tree,
+re-evaluated the interval bounds, subdivided failed leaves, and
+searched for replacement quadratic witnesses using nearby forms
+and a log-determinant barrier. At large radius we varied the score
+on each rectangle and subdivided where the outer polytope bounds
+did not certify a strict inequality. The decisions of these searches
+are not part of the proof.
+
+From the root of the release, run
+\begin{quote}\ttfamily
+python3 -I -B verify.py large\\
+python3 -I -B verify.py small-python\\
+CC=clang python3 -I -B verify.py small-c
+\end{quote}
+The first two commands require only the Python standard library.
+They check \file{large.json} and \file{small.tree}, respectively.
+The third compiles and runs two additional checks of the latter
+file using 128-bit integers. The driver pins the input digests
+and checks the small-radius header. The matrix and interval checks
+are what establish the inequalities, not the digests.
+The large-radius check also verifies the example in the appendix.
+
+These are computer-assisted proofs of the two stated sufficient
+conditions. The outcomes concern the original sets, with no
+assumption on the number of diameter pairs. They give neither
+a conclusion throughout \(\rlo<r<\rhi\) nor a lower bound showing
+that any set in this interval requires six pieces.
+
+\paragraph{Acknowledgment and provenance.}
+The small-radius certificate is derived from the data of
+\cite{Pul}; the three original checkers are redistributed under
+their original license. The high-radius argument uses the polar
+coordinate and rearrangement method of \cite{PW}. Automated
+assistance was used in developing the arguments, software and
+exposition. The author is responsible for the claims.
+
+\appendix
+\section{A limitation of the ordered rule}\label{sec:lens}
+One might seek to continue the large-radius argument by optimizing
+the threshold in \eqref{eq:rule} more carefully. The following
+example separates an obstruction to that rule from an obstruction
+to partitioning a lens.
+
+\begin{proposition}\label{prop:lens}
+There is a five-contact system of squared radius \(0.3655\) for
+which the following rule cannot partition the entire contact lens
+into pieces of diameter less than one: delete a lightest contact,
+use the polar frame above, assign the central color if
+\(t\ge F(z_1,z_2,z_3)\), and otherwise use the index of a largest
+coordinate. This holds for every function \(F\). Nevertheless five
+affine scores, not constrained by this symmetry, suffice even if
+all six ball radii are increased by \(10^{-4}\).
+\end{proposition}
+\begin{proof}
+Put \(r=0.3655,\ h=0.038,\ g=1-2r\), and define
+\[
+ \mu=g/2+h^2/(g+2h^2),\quad
+ \nu=(1-2\mu-g)/2,\quad
+ \rho=g/\mu-1,\quad \delta=g/\nu-1 .
+\]
+Use the orthonormal horizontal basis
+\[
+ (1,0,0,-1)/\sqrt2,\quad(0,1,-1,0)/\sqrt2,\quad
+ (1,-1,-1,1)/2.
+\]
+In this basis put \(c=1/\sqrt{8+4\delta}\),
+\(k=\sqrt{1-\delta}/2\), and
+\[
+ b_{1,4}=(\pm1/2,0,c),\qquad
+ b_{2,3}=(0,\pm k,-(1+\delta)c).
+\]
+Take \(p_i=(b_i,-h)\) for \(i\le4\), and
+\(p_5=(\rho b_1,h(1/\mu-1))\). Direct substitution gives positive
+weights \((\mu,\nu,\nu,g,\mu)\) of sum one balancing the origin.
+The five points are affinely independent, of squared norm \(r\);
+the only nonzero deficits are \(\delta_{15}=\rho\) and
+\(\delta_{23}=\delta\), both in \((0,1)\).
+For deletion of 5, the displayed
+basis diagonalizes \(P\Delta P\) with eigenvalues \(0,-\delta,
+\delta/2\); the centered site matrix has the corresponding positive
+singular factors of \eqref{eq:polar}. This verifies the frame,
+including the sign convention. The positive polar factor determines
+the horizontal identification uniquely on \(\one^\perp\). The
+isometry exchanging 1 and 5 therefore carries the test to that
+for the other lightest contact, up to a relabeling.
+
+Let \(L\) be the intersection of the ball about zero of radius
+\(\sqrt r\) and the five unit balls about these contacts. The
+following triples of gaps and heights are in units of \(10^{-5}\):
+\begin{center}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+& \(z_1\)& \(z_2\)& \(z_3\)& \(t\)\\
+\midrule
+\(A\)&23&48714&2529&18445\\
+\(B\)&23&0&29899&\(-54606\)\\
+\(C\)&23&0&29899&38000\\
+\bottomrule
+\end{tabular}
+\end{center}
+Recover descending coordinates by \(Hy/4\) as in
+Section~\ref{sec:largecheck}. Reorder the four horizontal entries
+of \(A\) as \(1243\) and \(3421\) to obtain \(U,V\), respectively;
+use \(1432\) for \(B\) and \(4132\) for \(C\) to obtain \(W,Z\).
+Here a string lists the indices to read in order. The script
+\file{lens.py} encloses each radical by consecutive multiples of
+\(10^{-16}\) and verifies all 24 ball inequalities with squared
+slack at least \(0.000236196\). Moreover
+\[
+ \begin{aligned}
+ \norm{U-V}^2&=1.0002280436,&
+ \norm{U-W}^2&=1.0002266806,\\
+ \norm{W-Z}^2&=1.0366523404 .
+ \end{aligned}
+\]
+If \(U\) is central then \(V\) is too. If \(W\) is central then
+so is \(Z\), which has the same gaps at a greater height. Both
+alternatives are impossible. But \(U,W\) have the same unique
+largest-coordinate index, giving the last contradiction.
+
+For the positive assertion take the five rows in \file{asymmetric.py}
+as affine scores on the three orthonormal coordinates and the
+height, with the last column the intercept. Assign a maximizing
+score. The checker rounds \(c,k,\sqrt r\) down at mesh \(10^{-10}\)
+and increases all the rounded radii by \(10^{-4}+10^{-9}\);
+this covers the requested enlargement since the center errors
+are below \(3\cdot10^{-10}\). Start with \([-1,1]^4\), intersect
+with the four score half-spaces for each cell and add tangents
+to the ball inequalities, now in ordinary orthonormal coordinates
+at mesh \(10^{-5}\).
+Lemma~\ref{lem:complete} checks the final lists. Rounding each
+vertex coordinate down at mesh \(10^{-7}\) changes a difference
+vector by at most \(2\cdot10^{-7}\) in norm. With one additional
+mesh unit for the integer square root, the five upper bounds are
+\[
+ 0.9957305,\quad 0.9947846,\quad 0.9955036,\quad
+ 0.9970001,\quad 0.9991642 .
+\]
+This proves the assertion for this particular enlarged lens.
+\end{proof}
+
+The points witnessing failure of the ordered rule cannot all belong
+to a set of diameter one. Proposition~\ref{prop:lens} is neither a
+counterexample to Borsuk's conjecture nor an obstruction to using
+additional information about the original set.
+
+\begin{thebibliography}{10}
+\small\raggedright
+\bibitem{ABPR}
+A.~Arman, A.~Bondarenko, A.~Prymak and D.~Radchenko.
+\emph{Borsuk number in four dimensions is at most seven}.
+Preprint, 2026. \arxiv{2610.39078}.
+
+\bibitem{Bor}
+K.~Borsuk. Drei S\"atze \"uber die \(n\)-dimensionale euklidische
+Sph\"are. \emph{Fundamenta Mathematicae} \textbf{20} (1933), 177--190.
+\doi{10.4064/fm-20-1-177-190}.
+
+\bibitem{Cha}
+L.~R.~Chalmers. \emph{The four-dimensional Borsuk number is five or six}.
+Preprint, 2026. \arxiv{2611.17375}.
+
+\bibitem{PW}
+Q.~Peng and P.~Wu. \emph{Five-partitions of sets in four dimensions
+with prescribed circumradius}. Version 3.1.0, 7 December 2026.
+\href{https://github.com/zxcipo753/borsuk4d-five-partition/blob/4e60b7ee86e494c807419ed710fb0e77a53510b9/paper/main.tex}{Source at revision \texttt{4e60b7ee86e4}}.
+Version 3.0.0: \doi{10.5281/zenodo.24895333}.
+
+\bibitem{Haar}
+Q.~Peng and P.~Wu. \emph{Rank obstructions and Haar bounds for
+five-part partitions in four dimensions}. Preprint, 9 December 2026.
+\href{https://github.com/zxcipo753/borsuk-4d-rank-obstructions-haar-bounds/blob/1886564f91fa1847d333fb626ff8f9339bf06b1c/paper/borsuk_4d_obstructions.tex}{Source at revision \texttt{1886564f91fa}}.
+
+\bibitem{Pul}
+A.~R.~Pullagurla. \emph{Five-part Borsuk partitions in \(\R^4\) for
+squared circumradius \(\le773/2500\), and further five-part criteria
+(computer-assisted)}. Version 1, 6 December 2026.
+\doi{10.5281/zenodo.24829824}.
+
+\bibitem{Sag}
+A.~Sager. \emph{Band theorem \(B(r_1)\): four contacts,
+\(r\ge r_1\), contact-dependent power-diagram rules}.
+\href{https://github.com/Sager611/riemann/blob/f980582e601a513a62af1b0569d5c7344c5ba948/Borsuk/agents/t4dep/BAND.md}{Computational note at revision \texttt{f980582e601a}}, 2026.
+
+\bibitem{Tol}
+A.~Tolmachev. \emph{Novel upper bounds for Borsuk numbers from
+contact points and spherical partitions}. Preprint, 2026.
+\arxiv{2611.16775}.
+
+\bibitem{TV}
+A.~Tolmachev and V.~Voronov. \emph{Reducing the upper bound for the
+Borsuk number in \(\R^4\) to 8}. Preprint, 2026. \arxiv{2605.19068}.
+
+\bibitem{Yu}
+Y.~Yu. \emph{The four-dimensional Borsuk problem (Borsuk, 1933):
+A five-ball cover for large circumradius}. Version 1,
+3 December 2026. \doi{10.5281/zenodo.24773425}.
+\end{thebibliography}
+\end{document}
